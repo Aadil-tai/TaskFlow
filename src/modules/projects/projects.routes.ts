@@ -97,6 +97,8 @@ router.get("/projects", authenticate, getProjects);
  */
 router.get("/projects/:id", authenticate, getProjectById);
 
+router.get("/projects/:id/members", authenticate, getProjectMembers);
+
 /**
  * @openapi
  * /projects/{id}/members:
@@ -131,6 +133,5 @@ router.get("/projects/:id", authenticate, getProjectById);
  *         description: User not found
  */
 router.post("/projects/:id/members", authenticate, requireRole("ADMIN"), addProjectMember);
-router.get("/projects/:id/members", authenticate, getProjectMembers);
 
 export default router;
