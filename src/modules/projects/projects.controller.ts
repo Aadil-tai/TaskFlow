@@ -4,6 +4,7 @@ import {
   addProjectMemberService,
   createProjectService,
   getProjectByIdService,
+  getProjectMembersService,
   getProjectsService,
 } from "./projects.service.js";
 import { addProjectMemberSchema, createProjectSchema } from "./projects.schema.js";
@@ -48,5 +49,13 @@ export async function addProjectMember(req: Request, res: Response, next: NextFu
     const { userId: memberId } = addProjectMemberSchema.parse(req.body);
     const member = await addProjectMemberService(projectId(req), memberId, userId(res));
     res.status(201).json({ member });
+  } catch (err) { next(err); }
+}
+
+export async function getProjectMembers(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const role = res.locals.user?.role || "MEMBER";
+    const members = await getProjectMembersService(projectId(req), userId(res), role);
+    res.status(200).json({ members });
   } catch (err) { next(err); }
 }

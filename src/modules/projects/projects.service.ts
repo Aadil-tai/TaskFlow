@@ -102,3 +102,17 @@ export async function addProjectMemberService(projectId: string, memberId: strin
     update: {},
   });
 }
+
+export async function getProjectMembersService(projectId: string, userId: string, role: string) {
+  await getAccessibleProject(projectId, userId, role);
+  return prisma.projectMember.findMany({
+    where: { projectId },
+    select: {
+      id: true,
+      projectId: true,
+      userId: true,
+      user: { select: { id: true, name: true, email: true, role: true, avatarUrl: true } },
+    },
+    orderBy: { user: { name: "asc" } },
+  });
+}

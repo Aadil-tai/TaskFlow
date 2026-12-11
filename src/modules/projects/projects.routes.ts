@@ -3,6 +3,7 @@ import {
   addProjectMember,
   createProject,
   getProjectById,
+  getProjectMembers,
   getProjects,
 } from "./projects.controller.js";
 import { authenticate } from "../../middleware/authenticate.js";
@@ -130,5 +131,6 @@ router.get("/projects/:id", authenticate, getProjectById);
  *         description: User not found
  */
 router.post("/projects/:id/members", authenticate, requireRole("ADMIN"), addProjectMember);
+router.get("/projects/:id/members", authenticate, getProjectMembers);
 
 export default router;
