@@ -42,6 +42,9 @@ jobs:
     concurrency:
       group: ec2-deploy
       cancel-in-progress: false
+    env:
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_USER: ${{ secrets.EC2_USER }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -51,14 +54,24 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
 
+      - name: Check secrets are set
+        run: |
+          if [ -z "$EC2_HOST" ]; then echo "EC2_HOST secret is EMPTY"; exit 1; fi
+          if [ -z "$EC2_USER" ]; then echo "EC2_USER secret is EMPTY"; exit 1; fi
+          echo "EC2_HOST length: ${#EC2_HOST}"
+          echo "EC2_USER length: ${#EC2_USER}"
+
+      - name: Test SSH port
+        run: nc -vz -w 10 "$EC2_HOST" 22
+
       - name: Add EC2 host to known_hosts
         run: |
           mkdir -p ~/.ssh
-          ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
+          ssh-keyscan -v -T 10 -H "$EC2_HOST" >> ~/.ssh/known_hosts
 
       - name: Deploy to EC2
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} '
+          ssh "$EC2_USER@$EC2_HOST" '
             set -e
             cd ~/TaskFlow
             git fetch origin
